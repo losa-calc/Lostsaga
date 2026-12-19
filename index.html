@@ -18,8 +18,8 @@
 <header><div class="head"><div><h1>로스트사가 용병 스탯 계산기</h1><p>육성 · 장비 · 메달 · 펫 · 도감 · 액세서리</p></div><button id="resetAll">전체 초기화</button></div></header>
 <main class="layout">
 <div class="stack">
-<section class="panel"><div class="row"><h2>용병 레벨</h2><output id="levelLabel" class="level">Lv. 100</output></div><label for="level" class="muted">레벨 설정 (0~100)</label><input id="level" type="range" min="0" max="100" value="100"><div class="row muted"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="points"><div class="point"><small>총 포인트</small><strong id="totalPoints">200</strong></div><div class="point"><small>사용 포인트</small><strong id="usedPoints">0</strong></div><div class="point" id="remainingBox"><small>잔여 포인트</small><strong id="remainingPoints">200</strong></div></div><div class="bar"><div class="fill" id="pointFill"></div></div><p id="warning" class="warn" role="status" hidden></p></section>
-<section class="panel"><h2>용병 육성</h2><div class="table-wrap"><table><thead><tr><th>능력치</th><th style="text-align:center">육성 수준</th><th>소모 P</th></tr></thead><tbody id="statsBody"></tbody></table></div></section>
+<section class="panel"><div class="row"><h2>용병 레벨</h2><output id="levelLabel" class="level">Lv. 100</output></div><label for="level" class="muted">레벨 설정 (0~100)</label><input id="level" type="range" min="0" max="100" value="100"><div class="row muted"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="points"><div class="point"><small>총 포인트</small><strong id="totalPoints">200</strong></div><div class="point"><small>사용 포인트</small><strong id="usedPoints">0</strong></div><div class="point" id="remainingBox"><small>잔여 포인트</small><strong id="remainingPoints">200</strong></div></div><div class="bar"><div class="fill" id="pointFill"></div></div><p id="warning" class="warn" role="status" hidden></p><p class="notice">레벨당 지급: 1~30레벨 3P · 31~70레벨 2P · 71~100레벨 1P</p></section>
+<section class="panel"><div class="row"><h2>용병 육성</h2><small>개별 육성 최대 100</small></div><div class="table-wrap"><table><thead><tr><th>능력치</th><th style="text-align:center">육성 수준</th><th>소모 P</th></tr></thead><tbody id="statsBody"></tbody></table></div></section>
 <section class="panel"><div class="row"><h2>장비 강화</h2><small id="gearCount"></small></div><div class="gear-grid" id="gearGrid"></div><p class="muted">장비 일괄 강화 설정</p><div class="buttons" id="gearBulk"></div></section>
 <section class="panel"><div class="row"><h2>메달 설정</h2><small id="medalCount"></small></div><div class="medal-grid" id="medalSlots"></div><div class="medal-editor"><div class="row"><h3 id="medalTitle">메달 1 설정</h3><small style="color:var(--green)">자동 적용</small></div><p class="muted">일괄 수치 설정</p><div class="buttons" id="medalBulk"></div><h3>개별 수치 설정</h3><div id="medalStats"></div><div class="buttons"><button id="resetMedal">현재 메달 초기화</button></div></div></section>
 <section class="panel pet-panel"><h2>펫 장착</h2><label class="muted" for="petSelect">펫 종류</label><select id="petSelect"></select><div id="petStats" class="pet-stats"></div></section>
@@ -51,6 +51,8 @@ const $=id=>document.getElementById(id);
 const seq=(start,end)=>Array.from({length:end-start+1},(_,i)=>start+i);
 const options=(values,label)=>values.map(n=>'<option value="'+n+'">'+label(n)+'</option>').join("");
 const gearVal=n=>n>=25?25+(n-25)*5:0;
+const levelPoints=n=>{const l=Math.min(100,Math.max(0,Math.floor(Number(n)||0)));return Math.min(l,30)*3+Math.min(Math.max(l-30,0),40)*2+Math.max(l-70,0)};
+const clampGrowth=n=>Number.isFinite(n)?Math.min(100,Math.max(0,Math.floor(n))):0;
 function calculate(st){
  const used=st.stats.reduce((s,v,i)=>s+v*costs[i],0);
  const gear=names.map((_,i)=>gearVal(st.gear[i%4]));
@@ -58,10 +60,10 @@ function calculate(st){
  const pet=pets[st.pet][1];
  const acc=names.map((_,i)=>st.acc[accessories.findIndex(a=>a.indices.includes(i))]);
  const codex=codexes[st.codex].v;
- return {used,remaining:st.level*2-used,gear,medal,pet,codex,acc,final:names.map((_,i)=>st.stats[i]+gear[i]+medal[i]+pet[i]+codex[i]+acc[i])};
+ return {used,total:levelPoints(st.level),remaining:levelPoints(st.level)-used,gear,medal,pet,codex,acc,final:names.map((_,i)=>st.stats[i]+gear[i]+medal[i]+pet[i]+codex[i]+acc[i])};
 }
 function init(){
- $("statsBody").innerHTML=names.map((n,i)=>'<tr><td class="stat-name">'+n+'<small>레벨당 '+costs[i]+' P</small></td><td><div class="stepper"><button id="minus'+i+'" aria-label="'+n+' 감소">−</button><input id="stat'+i+'" type="number" min="0" step="1" inputmode="numeric" aria-label="'+n+' 육성 수준"><button id="plus'+i+'" aria-label="'+n+' 증가">+</button></div></td><td id="spent'+i+'"></td></tr>').join("");
+ $("statsBody").innerHTML=names.map((n,i)=>'<tr><td class="stat-name">'+n+'<small>레벨당 '+costs[i]+' P</small></td><td><div class="stepper"><button id="minus'+i+'" aria-label="'+n+' 감소">−</button><input id="stat'+i+'" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="'+n+' 육성 수준"><button id="plus'+i+'" aria-label="'+n+' 증가">+</button></div></td><td id="spent'+i+'"></td></tr>').join("");
  $("gearGrid").innerHTML=gearNames.map((n,i)=>'<div class="gear-card"><h3>'+n+'</h3><select id="gear'+i+'" aria-label="'+n+' 강화">'+options([0,...seq(25,30)],v=>v===0?"미장착":v+"강")+'</select><div class="row"><span>'+names[i]+'</span><strong class="gear-bonus" id="gearA'+i+'"></strong></div><div class="row"><span>'+names[i+4]+'</span><strong class="gear-bonus" id="gearB'+i+'"></strong></div></div>').join("");
  $("gearBulk").innerHTML=[...seq(25,30),0].map(v=>'<button data-gear="'+v+'">'+(v?v+"강":"해제")+'</button>').join("");
  $("medalSlots").innerHTML=seq(0,5).map(i=>'<button class="medal-slot" data-slot="'+i+'">메달 '+(i+1)+'<small id="medalLabel'+i+'">미설정</small></button>').join("");
@@ -73,10 +75,10 @@ function init(){
  $("finalBody").innerHTML=names.map((n,i)=>'<tr><td class="stat-name">'+n+'</td>'+["base","gear","medal","pet","codex","acc","total"].map(c=>'<td id="'+c+'Final'+i+'" class="'+(c==="total"?"total":c==="gear"?"gear-bonus":c==="medal"?"accent-medal":c==="pet"?"accent-pet":c==="codex"?"accent-codex":c==="acc"?"accent-acc":"")+'"></td>').join("")+'</tr>').join("");
  $("level").addEventListener("input",e=>{state.level=Number(e.target.value);render()});
  names.forEach((_,i)=>{
- $("stat"+i).addEventListener("input",e=>{const n=Number(e.target.value);state.stats[i]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;render(true)});
+ $("stat"+i).addEventListener("input",e=>{const n=Number(e.target.value);state.stats[i]=clampGrowth(n);if(n>100||n<0)e.target.value=state.stats[i];render(true)});
  $("stat"+i).addEventListener("change",()=>render());
  $("minus"+i).onclick=()=>{state.stats[i]=Math.max(0,state.stats[i]-1);render()};
- $("plus"+i).onclick=()=>{if(calculate(state).remaining>=costs[i]){state.stats[i]++;render()}};
+ $("plus"+i).onclick=()=>{if(state.stats[i]<100&&calculate(state).remaining>=costs[i]){state.stats[i]++;render()}};
  $("medalStat"+i).onchange=e=>{state.medals[state.slot][i]=Number(e.target.value);render()};
  });
  gearNames.forEach((_,i)=>{$("gear"+i).onchange=e=>{state.gear[i]=Number(e.target.value);render()}});
@@ -89,17 +91,17 @@ function init(){
  accessories.forEach((_,i)=>{$("acc"+i).onchange=e=>{state.acc[i]=Number(e.target.value);render()}});
  $("accMax").onclick=()=>{state.acc.fill(11);render()};$("accClear").onclick=()=>{state.acc.fill(0);render()};
  $("resetAll").onclick=()=>{if(confirm("모든 설정을 초기화할까요?")){state=fresh();render()}};
- $("copyResult").onclick=async()=>{const r=calculate(state);const out=["로스트사가 용병 스탯 계산기","용병 레벨: "+state.level,"육성 포인트: "+r.used+"/"+(state.level*2),...names.map((n,i)=>n+" "+r.final[i])].join("\n");try{await navigator.clipboard.writeText(out);$("copyStatus").textContent="최종 능력치를 복사했습니다."}catch(e){const t=document.createElement("textarea");t.value=out;document.body.append(t);t.select();try{const ok=document.execCommand("copy");$("copyStatus").textContent=ok?"최종 능력치를 복사했습니다.":"복사할 수 없습니다. 표를 직접 선택해 복사하세요."}catch(e){$("copyStatus").textContent="복사할 수 없습니다. 표를 직접 선택해 복사하세요."}t.remove()}};
+ $("copyResult").onclick=async()=>{const r=calculate(state);const out=["로스트사가 용병 스탯 계산기","용병 레벨: "+state.level,"육성 포인트: "+r.used+"/"+r.total,...names.map((n,i)=>n+" "+r.final[i])].join("\n");try{await navigator.clipboard.writeText(out);$("copyStatus").textContent="최종 능력치를 복사했습니다."}catch(e){const t=document.createElement("textarea");t.value=out;document.body.append(t);t.select();try{const ok=document.execCommand("copy");$("copyStatus").textContent=ok?"최종 능력치를 복사했습니다.":"복사할 수 없습니다. 표를 직접 선택해 복사하세요."}catch(e){$("copyStatus").textContent="복사할 수 없습니다. 표를 직접 선택해 복사하세요."}t.remove()}};
  render();
 }
 function render(preserveInput=false){
  const r=calculate(state);
- $("level").value=state.level;$("levelLabel").textContent="Lv. "+state.level;$("totalPoints").textContent=state.level*2;$("usedPoints").textContent=r.used;$("remainingPoints").textContent=r.remaining;
- $("remainingBox").classList.toggle("over",r.remaining<0);$("pointFill").classList.toggle("over",r.remaining<0);$("pointFill").style.width=(state.level===0?(r.used?100:0):Math.min(100,r.used/(state.level*2)*100))+"%";
+ $("level").value=state.level;$("levelLabel").textContent="Lv. "+state.level;$("totalPoints").textContent=r.total;$("usedPoints").textContent=r.used;$("remainingPoints").textContent=r.remaining;
+ $("remainingBox").classList.toggle("over",r.remaining<0);$("pointFill").classList.toggle("over",r.remaining<0);$("pointFill").style.width=(state.level===0?(r.used?100:0):Math.min(100,r.used/r.total*100))+"%";
  $("warning").hidden=r.remaining>=0;$("warning").textContent=r.remaining<0?"육성 포인트가 "+(-r.remaining)+" P 초과되었습니다.":"";
  names.forEach((_,i)=>{
  if(!(preserveInput&&document.activeElement===$("stat"+i)))$("stat"+i).value=state.stats[i];
- $("spent"+i).textContent=state.stats[i]*costs[i];$("minus"+i).disabled=state.stats[i]<=0;$("plus"+i).disabled=r.remaining<costs[i];
+ $("spent"+i).textContent=state.stats[i]*costs[i];$("minus"+i).disabled=state.stats[i]<=0;$("plus"+i).disabled=state.stats[i]>=100||r.remaining<costs[i];
  $("medalStat"+i).value=state.medals[state.slot][i];$("accValue"+i).textContent="+"+r.acc[i];
  ["base","gear","medal","pet","codex","acc","total"].forEach((c,j)=>{const v=[state.stats,r.gear,r.medal,r.pet,r.codex,r.acc,r.final][j][i];const cell=$(c+"Final"+i);cell.textContent=(j>0&&j<6?"+":"")+v;cell.classList.toggle("zero",v===0&&j!==6)});
  });
