@@ -22,7 +22,7 @@
 <section class="panel"><div class="row"><h2>용병 육성</h2><small>개별 육성 최대 100</small></div><div class="table-wrap"><table><thead><tr><th>능력치</th><th style="text-align:center">육성 수준</th><th>소모 P</th></tr></thead><tbody id="statsBody"></tbody></table></div></section>
 <section class="panel"><div class="row"><h2>장비 강화</h2><small id="gearCount"></small></div><div class="gear-grid" id="gearGrid"></div><p class="muted">장비 일괄 강화 설정</p><div class="buttons" id="gearBulk"></div></section>
 <section class="panel"><div class="row"><h2>메달 설정</h2><small id="medalCount"></small></div><div class="medal-grid" id="medalSlots"></div><div class="medal-editor"><div class="row"><h3 id="medalTitle">메달 1 설정</h3><small style="color:var(--green)">자동 적용</small></div><p class="muted">일괄 수치 설정</p><div class="buttons" id="medalBulk"></div><h3>개별 수치 설정</h3><div id="medalStats"></div><div class="buttons"><button id="resetMedal">현재 메달 초기화</button></div></div></section>
-<section class="panel pet-panel"><h2>펫 장착</h2><label class="muted" for="petSelect">펫 종류</label><select id="petSelect"></select><div id="petStats" class="pet-stats"></div></section>
+<section class="panel pet-panel"><h2>펫 장착</h2><label class="muted" for="petSelect">펫 종류 (62종)</label><select id="petSelect"></select><div id="petStats" class="pet-stats"></div></section>
 <section class="panel codex-panel"><h2>도감 설정</h2><label class="muted" for="codexSelect">도감 선택 (1종)</label><select id="codexSelect"></select><div id="codexStats" class="codex-stats"></div></section>
 <section class="panel"><div class="row"><h2>액세서리 장착</h2><small id="accCount"></small></div><div class="acc-grid" id="accGrid"></div><div class="buttons"><button id="accMax">전체 +11 장착</button><button id="accClear">전체 해제</button></div></section>
 </div>
@@ -35,6 +35,26 @@ const costs=[1,1,1,1,2,2,2,2],gearNames=["무기","갑옷","투구","망토"];
 const accessories=[{name:"반지",indices:[4,6]},{name:"목걸이",indices:[0,1,2,3]},{name:"팔찌",indices:[5,7]}];
 const pets=[
 ["미장착",[0,0,0,0,0,0,0,0]],["양자리",[0,0,5,15,0,0,25,0]],["황소자리",[0,5,0,0,25,15,0,0]],["쌍둥이자리",[5,25,15,0,0,0,0,0]],["게자리",[5,15,0,0,0,25,0,0]],["사자자리",[0,0,0,5,25,0,15,0]],["처녀자리",[0,0,25,15,0,0,5,0]],["천칭자리",[0,0,15,0,5,0,0,25]],["전갈자리",[15,0,0,5,25,0,0,0]],["궁수자리",[5,0,0,0,15,0,25,0]],["염소자리",[0,0,15,25,0,0,0,5]],["물병자리",[25,15,0,0,0,5,0,0]],["물고기자리",[0,5,0,0,0,25,0,15]],["마법사 퍼니",[25,25,0,0,0,0,0,0]],["스쿠버 퍼니",[0,0,25,25,0,0,0,0]],["우주선 퍼니",[0,0,0,0,25,25,0,0]],["신사 퍼니",[0,0,0,0,0,0,25,25]]];
+const newPetGroups=[
+["일반 펫",[
+["몽치",[0,0,0,0,16,0,0,0]],["부기",[0,0,0,0,0,16,0,0]],["바니",[0,0,0,0,0,0,16,0]],["코리",[0,0,0,0,0,0,0,16]],
+["냥이",[16,0,0,0,0,0,0,0]],["도치",[0,16,0,0,0,0,0,0]],["피그",[0,0,16,0,0,0,0,0]],["꼬꼬",[0,0,0,16,0,0,0,0]]]],
+["특수 펫",[
+["천사날개K",[0,0,0,0,10,10,10,10]],["타락날개K",[10,10,10,10,0,0,0,0]],["기간틱K",[0,0,20,20,0,0,0,0]],
+["이프리트",[0,0,0,0,20,20,0,0]],["드라이어드",[0,0,0,0,0,0,20,20]],["스노우프린세스",[20,20,0,0,0,0,0,0]],
+["너굴",[0,0,0,0,0,0,20,0]],["뿡이",[0,0,20,0,0,0,0,0]],["폭시",[0,0,0,0,20,0,0,0]],["몽몽",[20,0,0,0,0,0,0,0]],["하얀양",[20,0,0,0,0,0,20,0]]]],
+["미니언 및 아이돌 펫",[
+["미니언: 수호용",[0,0,20,0,0,0,18,18]],["미니언: 야식",[0,20,0,0,18,18,0,0]],["미니언: 짱위안",[16,0,0,16,16,0,16,0]],
+["미니언: 예린",[20,0,0,0,0,18,18,0]],["미니언: 신비",[0,0,0,20,18,0,18,0]],["미니언: 소원",[0,0,20,0,0,0,18,18]],
+["미니언: 엄지",[0,20,0,0,18,0,0,18]],["미니언: 유주",[0,20,0,0,0,18,0,18]],["미니언: 은하",[20,0,0,0,18,18,0,0]],
+["랩몬스터",[15,0,0,0,20,0,0,0]],["진",[0,15,0,0,0,20,0,0]],["제이홉",[0,0,15,0,0,0,20,0]],["지민",[20,0,0,0,15,0,0,0]],["정국",[0,20,0,0,0,15,0,0]],["슈가",[0,0,20,0,0,0,15,0]],["뷔",[0,0,0,20,15,0,0,0]],["미니언: 홍진영",[17,0,0,0,16,0,21,0]],["미니언: 루돌프",[16,0,0,0,0,0,21,0]]]],
+["할로윈 펫",[
+["프랑크 프랑켄",[15,4,0,0,0,3,15,3]],["위치 바토리",[15,0,4,0,3,0,18,0]],["잭 오 랜턴",[15,0,0,4,3,0,18,0]],
+["초승달 꼬마 박쥐",[10,0,0,0,20,0,20,0]],["초승달 꼬마 고양이",[0,10,20,20,0,0,0,0]],["초승달 꼬마 유령",[0,0,0,0,20,20,10,0]],
+["꼬마 박쥐",[0,0,0,4,3,3,15,15]],["꼬마 고양이",[15,0,4,0,0,3,3,15]],["꼬마 유령",[15,4,15,0,0,0,3,3]]]]
+];
+const petGroups=[["별자리 펫",pets.slice(1,13)],["퍼니 펫",pets.slice(13,17)],...newPetGroups];
+newPetGroups.forEach(([,items])=>pets.push(...items));
 const zodiacCodex=[
 ["양자리",[0,0,1,3,0,0,5,0]],["황소자리",[0,1,0,0,5,3,0,0]],["쌍둥이자리",[1,5,3,0,0,0,0,0]],["게자리",[1,3,0,0,0,5,0,0]],["사자자리",[0,0,0,1,5,0,3,0]],["처녀자리",[0,0,5,3,0,0,1,0]],["천칭자리",[0,0,3,0,1,0,0,5]],["전갈자리",[3,0,0,1,5,0,0,0]],["궁수자리",[1,0,0,0,3,0,5,0]],["염소자리",[0,0,3,5,0,0,0,1]],["물병자리",[5,3,0,0,0,1,0,0]],["물고기자리",[0,1,0,0,0,5,0,3]]];
 const codexes=[{name:"미선택",v:Array(8).fill(0),group:"",requirement:""}];
@@ -69,7 +89,7 @@ function init(){
  $("medalSlots").innerHTML=seq(0,5).map(i=>'<button class="medal-slot" data-slot="'+i+'">메달 '+(i+1)+'<small id="medalLabel'+i+'">미설정</small></button>').join("");
  $("medalBulk").innerHTML=seq(5,15).map(v=>'<button data-medal="'+v+'">+'+v+'</button>').join("");
  $("medalStats").innerHTML=names.map((n,i)=>'<div class="medal-stat"><label for="medalStat'+i+'">'+n+'</label><select id="medalStat'+i+'">'+options([0,...seq(5,15)],v=>v?"+"+v:"미설정")+'</select></div>').join("");
- $("petSelect").innerHTML=options(seq(0,pets.length-1),v=>pets[v][0]);
+ $("petSelect").innerHTML='<option value="0">미장착</option>'+petGroups.map(([group,items])=>'<optgroup label="'+group+'">'+items.map(item=>'<option value="'+pets.indexOf(item)+'">'+item[0]+'</option>').join("")+'</optgroup>').join("");
  $("codexSelect").innerHTML='<option value="0">미선택</option>'+["별자리 도감","특수 펫 도감","일반 펫 도감"].map(group=>'<optgroup label="'+group+'">'+codexes.map((c,i)=>c.group===group?'<option value="'+i+'">'+c.name+'</option>':"").join("")+'</optgroup>').join("");
  $("accGrid").innerHTML=accessories.map((a,i)=>'<div class="acc-card"><h3>'+a.name+'</h3><select id="acc'+i+'" aria-label="'+a.name+' 공통 수치">'+options(seq(0,11),v=>v?"+"+v:"미장착")+'</select><div class="acc-details">'+a.indices.map(j=>'<div class="row"><span>'+names[j]+'</span><strong class="acc-value" id="accValue'+j+'"></strong></div>').join("")+'</div></div>').join("");
  $("finalBody").innerHTML=names.map((n,i)=>'<tr><td class="stat-name">'+n+'</td>'+["base","gear","medal","pet","codex","acc","total"].map(c=>'<td id="'+c+'Final'+i+'" class="'+(c==="total"?"total":c==="gear"?"gear-bonus":c==="medal"?"accent-medal":c==="pet"?"accent-pet":c==="codex"?"accent-codex":c==="acc"?"accent-acc":"")+'"></td>').join("")+'</tr>').join("");
