@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로스트사가 용병 스탯 계산기</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5fa;--panel:#fff;--ink:#18243a;--muted:#58677c;--line:#dbe2ec;--accent:#2455bd;--green:#087b54;--purple:#7444b9;--pink:#b52b70;--gold:#986500;--danger:#bd2b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);font-size:16px;line-height:1.5}button,input,select{font:inherit;color:inherit}button,select,input{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff}button{cursor:pointer;padding:7px 13px;font-weight:650}button:hover:not(:disabled){background:#eaf0ff;border-color:#8aa9ee}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7ba4fc;outline-offset:2px}button.active{background:var(--accent);border-color:var(--accent);color:#fff}input[type=number]{width:76px;text-align:center;padding:4px}input[type=range]{width:100%;accent-color:var(--accent);border:0;background:transparent}select{padding:7px 10px;max-width:100%;cursor:pointer}header{background:#142943;color:white;border-bottom:4px solid #3965a8;padding:24px 20px}header .head{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(23px,3vw,32px);margin:0;letter-spacing:-.045em}header p{margin:3px 0 0;color:#ccd6e6;font-size:14px}header button{background:#243e5f;border-color:#627c9f;color:white}header button:hover:not(:disabled){background:#35547a}.layout{max-width:1180px;margin:22px auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:0 16px 24px;align-items:start}.stack{display:grid;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 2px 5px #1b335108}h2{font-size:20px;margin:0 0 15px;letter-spacing:-.035em}h3{font-size:16px;margin:0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted,small{color:var(--muted);font-size:13px}.level{font-size:24px;font-weight:800;color:var(--accent)}.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.point{background:#f2f5fa;border-radius:10px;padding:12px}.point strong{display:block;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:3px}.point:last-child{background:#e7f5ee;color:var(--green)}.point.over{background:#fbe7e9;color:var(--danger)}.warn{color:var(--danger);font-weight:650;margin:10px 0 0}.warn[hidden]{display:none}.bar{height:8px;background:#e5eaf2;border-radius:20px;overflow:hidden;margin-top:12px}.fill{height:100%;background:var(--green);width:0%;transition:width .15s}.fill.over{background:var(--danger)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}th{font-size:12px;color:var(--muted);font-weight:650;background:#f7f9fc}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}.stat-name{font-weight:700}.stat-name small{display:block;font-weight:400}.stepper{display:flex;align-items:center;justify-content:center;gap:5px}.stepper button{width:37px;padding:0;font-size:20px}.gear-grid,.medal-grid,.acc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gear-card,.acc-card{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}.gear-card select,.acc-card select{width:100%}.gear-card .row,.acc-card .row{font-size:14px}.gear-bonus{color:var(--accent);font-weight:700}.medal-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}.medal-slot{min-height:64px;display:grid;gap:2px;justify-items:center;border:1px solid var(--line);background:#f8fafc}.medal-slot.selected{border:2px solid #b88725;background:#fff8e6}.medal-slot.applied small{color:var(--gold)}.medal-editor{border:1px solid var(--line);padding:13px;border-radius:10px}.buttons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.buttons button{padding:5px 10px;min-height:36px;font-size:14px}.medal-stat,.pet-stat{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0f5;padding:7px 0}.medal-stat select{width:112px}.medal-stat:last-child,.pet-stat:last-child{border:0}.pet-panel select{width:100%}.pet-stats{margin-top:8px}.pet-stat strong{color:var(--purple)}.acc-grid{grid-template-columns:1fr}.acc-card{grid-template-columns:1fr 120px;align-items:start}.acc-card .acc-details{grid-column:1/-1}.acc-value{color:var(--pink);font-weight:700}.accent-medal{color:var(--gold)}.accent-pet{color:var(--purple)}.accent-acc{color:var(--pink)}.final-panel{position:sticky;top:16px}.final-table td{padding:12px 5px;font-size:14px}.final-table .total{background:#eaf1ff;color:#234da2;font-size:18px;font-weight:850}.final-table th:last-child{background:#eaf1ff;color:#3159a9}.final-table .zero{color:#9ba6b6}.final-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:15px}.final-summary div{border-radius:8px;background:#f6f8fb;padding:9px}.final-summary strong{display:block;font-size:20px;color:var(--accent)}.final-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.final-actions button:first-child{background:var(--accent);color:white;border-color:var(--accent)}.notice{font-size:13px;color:var(--muted);margin:14px 0 0}.status{font-size:14px;color:var(--green);margin:6px 0 0;min-height:20px}footer{max-width:1180px;text-align:center;margin:auto;padding:0 16px 24px;font-size:13px;color:var(--muted)}@media(max-width:880px){.layout{grid-template-columns:1fr}.final-panel{position:static} .panel{padding:16px}.final-table td{padding:10px 6px}.final-table th{font-size:12px}}@media(max-width:420px){header{padding:18px 12px}header p{font-size:12px}.layout{padding:0 10px 20px;margin-top:12px}.panel{padding:12px}.points{gap:6px}.point{padding:8px}.point strong{font-size:23px}.point small{font-size:11px}.stepper button{width:32px}.stepper input{width:59px}.final-table td,.final-table th{padding-left:4px;padding-right:4px;font-size:12px}.final-table .total{font-size:16px}th,td{padding-left:4px;padding-right:4px}}
+/* One row, eleven equal-width medal buttons; keep final table scrolling inside its panel. */
+.stack,.panel,.table-wrap{min-width:0}
+#medalBulk{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+#medalBulk button{width:100%;min-width:0;padding:5px 0;white-space:nowrap;font-size:12px}
+.codex-panel select{width:100%}.codex-stats{margin-top:8px}.codex-stats .pet-stat strong,.accent-codex{color:#087d87}
+@media(max-width:480px){#medalBulk{gap:2px}#medalBulk button{font-size:11px;padding:5px 0;min-height:36px}.final-table{min-width:350px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>로스트사가 용병 스탯 계산기</h1><p>육성 · 장비 · 메달 · 펫 · 도감 · 액세서리</p></div><button id="resetAll">전체 초기화</button></div></header>
+<main class="layout">
+<div class="stack">
+<section class="panel"><div class="row"><h2>용병 레벨</h2><output id="levelLabel" class="level">Lv. 100</output></div><label for="level" class="muted">레벨 설정 (0~100)</label><input id="level" type="range" min="0" max="100" value="100"><div class="row muted"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="points"><div class="point"><small>총 포인트</small><strong id="totalPoints">200</strong></div><div class="point"><small>사용 포인트</small><strong id="usedPoints">0</strong></div><div class="point" id="remainingBox"><small>잔여 포인트</small><strong id="remainingPoints">200</strong></div></div><div class="bar"><div class="fill" id="pointFill"></div></div><p id="warning" class="warn" role="status" hidden></p></section>
+<section class="panel"><h2>용병 육성</h2><div class="table-wrap"><table><thead><tr><th>능력치</th><th style="text-align:center">육성 수준</th><th>소모 P</th></tr></thead><tbody id="statsBody"></tbody></table></div></section>
+<section class="panel"><div class="row"><h2>장비 강화</h2><small id="gearCount"></small></div><div class="gear-grid" id="gearGrid"></div><p class="muted">장비 일괄 강화 설정</p><div class="buttons" id="gearBulk"></div></section>
+<section class="panel"><div class="row"><h2>메달 설정</h2><small id="medalCount"></small></div><div class="medal-grid" id="medalSlots"></div><div class="medal-editor"><div class="row"><h3 id="medalTitle">메달 1 설정</h3><small style="color:var(--green)">자동 적용</small></div><p class="muted">일괄 수치 설정</p><div class="buttons" id="medalBulk"></div><h3>개별 수치 설정</h3><div id="medalStats"></div><div class="buttons"><button id="resetMedal">현재 메달 초기화</button></div></div></section>
+<section class="panel pet-panel"><h2>펫 장착</h2><label class="muted" for="petSelect">펫 종류</label><select id="petSelect"></select><div id="petStats" class="pet-stats"></div></section>
+<section class="panel codex-panel"><h2>도감 설정</h2><label class="muted" for="codexSelect">도감 선택 (1종)</label><select id="codexSelect"></select><div id="codexStats" class="codex-stats"></div></section>
+<section class="panel"><div class="row"><h2>액세서리 장착</h2><small id="accCount"></small></div><div class="acc-grid" id="accGrid"></div><div class="buttons"><button id="accMax">전체 +11 장착</button><button id="accClear">전체 해제</button></div></section>
+</div>
+<div class="stack final-panel"><section class="panel"><h2>최종 능력치</h2><div class="table-wrap"><table class="final-table"><thead><tr><th>능력치</th><th>육성</th><th>장비</th><th>메달</th><th>펫</th><th>도감</th><th>악세</th><th>합계</th></tr></thead><tbody id="finalBody"></tbody></table></div><div class="final-actions"><button id="copyResult">능력치 복사</button><button id="jumpToStats" onclick="document.getElementById('level').focus();window.scrollTo({top:0,behavior:'smooth'})">상단으로</button></div><p id="copyStatus" class="status" role="status"></p></section></div>
+</main><footer>로스트사가 비공식 팬 계산기 · 게임 내 실제 능력치와 비교하여 사용해 주세요.</footer>
+<script>
+"use strict";
+const names=["무기스킬","갑옷스킬","투구스킬","망토스킬","공격력","방어력","이동속도","드랍피해"];
+const costs=[1,1,1,1,2,2,2,2],gearNames=["무기","갑옷","투구","망토"];
+const accessories=[{name:"반지",indices:[4,6]},{name:"목걸이",indices:[0,1,2,3]},{name:"팔찌",indices:[5,7]}];
+const pets=[
+["미장착",[0,0,0,0,0,0,0,0]],["양자리",[0,0,5,15,0,0,25,0]],["황소자리",[0,5,0,0,25,15,0,0]],["쌍둥이자리",[5,25,15,0,0,0,0,0]],["게자리",[5,15,0,0,0,25,0,0]],["사자자리",[0,0,0,5,25,0,15,0]],["처녀자리",[0,0,25,15,0,0,5,0]],["천칭자리",[0,0,15,0,5,0,0,25]],["전갈자리",[15,0,0,5,25,0,0,0]],["궁수자리",[5,0,0,0,15,0,25,0]],["염소자리",[0,0,15,25,0,0,0,5]],["물병자리",[25,15,0,0,0,5,0,0]],["물고기자리",[0,5,0,0,0,25,0,15]],["마법사 퍼니",[25,25,0,0,0,0,0,0]],["스쿠버 퍼니",[0,0,25,25,0,0,0,0]],["우주선 퍼니",[0,0,0,0,25,25,0,0]],["신사 퍼니",[0,0,0,0,0,0,25,25]]];
+const zodiacCodex=[
+["양자리",[0,0,1,3,0,0,5,0]],["황소자리",[0,1,0,0,5,3,0,0]],["쌍둥이자리",[1,5,3,0,0,0,0,0]],["게자리",[1,3,0,0,0,5,0,0]],["사자자리",[0,0,0,1,5,0,3,0]],["처녀자리",[0,0,5,3,0,0,1,0]],["천칭자리",[0,0,3,0,1,0,0,5]],["전갈자리",[3,0,0,1,5,0,0,0]],["궁수자리",[1,0,0,0,3,0,5,0]],["염소자리",[0,0,3,5,0,0,0,1]],["물병자리",[5,3,0,0,0,1,0,0]],["물고기자리",[0,1,0,0,0,5,0,3]]];
+const codexes=[{name:"미선택",v:Array(8).fill(0),group:"",requirement:""}];
+zodiacCodex.forEach(([name,v])=>codexes.push({name:name+" 도감",v,group:"별자리 도감",requirement:name+" S등급 × 1"}));
+[["기간틱K",[2,3]],["이프리트",[4,5]],["드라이어드",[6,7]],["스노우프린세스",[0,1]]].forEach(([name,indices])=>{
+ for(let n=1;n<=3;n++){const v=Array(8).fill(0);indices.forEach(i=>v[i]=n+2);codexes.push({name:name+" 도감 "+n,v,group:"특수 펫 도감",requirement:""});}
+});
+[["몽치",4],["부기",5],["바니",6],["코리",7],["낭이",0],["도치",1],["피그",2],["꼬꼬",3]].forEach(([name,i])=>{
+ for(let n=1;n<=6;n++){const v=Array(8).fill(0);v[i]=n;codexes.push({name:name+" 도감 "+n,v,group:"일반 펫 도감",requirement:""});}
+});
+function fresh(){return {level:100,stats:Array(8).fill(0),gear:Array(4).fill(0),medals:Array.from({length:6},()=>Array(8).fill(0)),slot:0,pet:0,codex:0,acc:Array(3).fill(0)}}
+let state=fresh();
+const $=id=>document.getElementById(id);
+const seq=(start,end)=>Array.from({length:end-start+1},(_,i)=>start+i);
+const options=(values,label)=>values.map(n=>'<option value="'+n+'">'+label(n)+'</option>').join("");
+const gearVal=n=>n>=25?25+(n-25)*5:0;
+function calculate(st){
+ const used=st.stats.reduce((s,v,i)=>s+v*costs[i],0);
+ const gear=names.map((_,i)=>gearVal(st.gear[i%4]));
+ const medal=names.map((_,i)=>st.medals.reduce((s,m)=>s+m[i],0));
+ const pet=pets[st.pet][1];
+ const acc=names.map((_,i)=>st.acc[accessories.findIndex(a=>a.indices.includes(i))]);
+ const codex=codexes[st.codex].v;
+ return {used,remaining:st.level*2-used,gear,medal,pet,codex,acc,final:names.map((_,i)=>st.stats[i]+gear[i]+medal[i]+pet[i]+codex[i]+acc[i])};
+}
+function init(){
+ $("statsBody").innerHTML=names.map((n,i)=>'<tr><td class="stat-name">'+n+'<small>레벨당 '+costs[i]+' P</small></td><td><div class="stepper"><button id="minus'+i+'" aria-label="'+n+' 감소">−</button><input id="stat'+i+'" type="number" min="0" step="1" inputmode="numeric" aria-label="'+n+' 육성 수준"><button id="plus'+i+'" aria-label="'+n+' 증가">+</button></div></td><td id="spent'+i+'"></td></tr>').join("");
+ $("gearGrid").innerHTML=gearNames.map((n,i)=>'<div class="gear-card"><h3>'+n+'</h3><select id="gear'+i+'" aria-label="'+n+' 강화">'+options([0,...seq(25,30)],v=>v===0?"미장착":v+"강")+'</select><div class="row"><span>'+names[i]+'</span><strong class="gear-bonus" id="gearA'+i+'"></strong></div><div class="row"><span>'+names[i+4]+'</span><strong class="gear-bonus" id="gearB'+i+'"></strong></div></div>').join("");
+ $("gearBulk").innerHTML=[...seq(25,30),0].map(v=>'<button data-gear="'+v+'">'+(v?v+"강":"해제")+'</button>').join("");
+ $("medalSlots").innerHTML=seq(0,5).map(i=>'<button class="medal-slot" data-slot="'+i+'">메달 '+(i+1)+'<small id="medalLabel'+i+'">미설정</small></button>').join("");
+ $("medalBulk").innerHTML=seq(5,15).map(v=>'<button data-medal="'+v+'">+'+v+'</button>').join("");
+ $("medalStats").innerHTML=names.map((n,i)=>'<div class="medal-stat"><label for="medalStat'+i+'">'+n+'</label><select id="medalStat'+i+'">'+options([0,...seq(5,15)],v=>v?"+"+v:"미설정")+'</select></div>').join("");
+ $("petSelect").innerHTML=options(seq(0,pets.length-1),v=>pets[v][0]);
+ $("codexSelect").innerHTML='<option value="0">미선택</option>'+["별자리 도감","특수 펫 도감","일반 펫 도감"].map(group=>'<optgroup label="'+group+'">'+codexes.map((c,i)=>c.group===group?'<option value="'+i+'">'+c.name+'</option>':"").join("")+'</optgroup>').join("");
+ $("accGrid").innerHTML=accessories.map((a,i)=>'<div class="acc-card"><h3>'+a.name+'</h3><select id="acc'+i+'" aria-label="'+a.name+' 공통 수치">'+options(seq(0,11),v=>v?"+"+v:"미장착")+'</select><div class="acc-details">'+a.indices.map(j=>'<div class="row"><span>'+names[j]+'</span><strong class="acc-value" id="accValue'+j+'"></strong></div>').join("")+'</div></div>').join("");
+ $("finalBody").innerHTML=names.map((n,i)=>'<tr><td class="stat-name">'+n+'</td>'+["base","gear","medal","pet","codex","acc","total"].map(c=>'<td id="'+c+'Final'+i+'" class="'+(c==="total"?"total":c==="gear"?"gear-bonus":c==="medal"?"accent-medal":c==="pet"?"accent-pet":c==="codex"?"accent-codex":c==="acc"?"accent-acc":"")+'"></td>').join("")+'</tr>').join("");
+ $("level").addEventListener("input",e=>{state.level=Number(e.target.value);render()});
+ names.forEach((_,i)=>{
+ $("stat"+i).addEventListener("input",e=>{const n=Number(e.target.value);state.stats[i]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;render(true)});
+ $("stat"+i).addEventListener("change",()=>render());
+ $("minus"+i).onclick=()=>{state.stats[i]=Math.max(0,state.stats[i]-1);render()};
+ $("plus"+i).onclick=()=>{if(calculate(state).remaining>=costs[i]){state.stats[i]++;render()}};
+ $("medalStat"+i).onchange=e=>{state.medals[state.slot][i]=Number(e.target.value);render()};
+ });
+ gearNames.forEach((_,i)=>{$("gear"+i).onchange=e=>{state.gear[i]=Number(e.target.value);render()}});
+ document.querySelectorAll("[data-gear]").forEach(b=>b.onclick=()=>{state.gear.fill(Number(b.dataset.gear));render()});
+ document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{state.slot=Number(b.dataset.slot);render()});
+ document.querySelectorAll("[data-medal]").forEach(b=>b.onclick=()=>{state.medals[state.slot].fill(Number(b.dataset.medal));render()});
+ $("resetMedal").onclick=()=>{state.medals[state.slot].fill(0);render()};
+ $("petSelect").onchange=e=>{state.pet=Number(e.target.value);render()};
+ $("codexSelect").onchange=e=>{state.codex=Number(e.target.value);render()};
+ accessories.forEach((_,i)=>{$("acc"+i).onchange=e=>{state.acc[i]=Number(e.target.value);render()}});
+ $("accMax").onclick=()=>{state.acc.fill(11);render()};$("accClear").onclick=()=>{state.acc.fill(0);render()};
+ $("resetAll").onclick=()=>{if(confirm("모든 설정을 초기화할까요?")){state=fresh();render()}};
+ $("copyResult").onclick=async()=>{const r=calculate(state);const out=["로스트사가 용병 스탯 계산기","용병 레벨: "+state.level,"육성 포인트: "+r.used+"/"+(state.level*2),...names.map((n,i)=>n+" "+r.final[i])].join("\n");try{await navigator.clipboard.writeText(out);$("copyStatus").textContent="최종 능력치를 복사했습니다."}catch(e){const t=document.createElement("textarea");t.value=out;document.body.append(t);t.select();try{const ok=document.execCommand("copy");$("copyStatus").textContent=ok?"최종 능력치를 복사했습니다.":"복사할 수 없습니다. 표를 직접 선택해 복사하세요."}catch(e){$("copyStatus").textContent="복사할 수 없습니다. 표를 직접 선택해 복사하세요."}t.remove()}};
+ render();
+}
+function render(preserveInput=false){
+ const r=calculate(state);
+ $("level").value=state.level;$("levelLabel").textContent="Lv. "+state.level;$("totalPoints").textContent=state.level*2;$("usedPoints").textContent=r.used;$("remainingPoints").textContent=r.remaining;
+ $("remainingBox").classList.toggle("over",r.remaining<0);$("pointFill").classList.toggle("over",r.remaining<0);$("pointFill").style.width=(state.level===0?(r.used?100:0):Math.min(100,r.used/(state.level*2)*100))+"%";
+ $("warning").hidden=r.remaining>=0;$("warning").textContent=r.remaining<0?"육성 포인트가 "+(-r.remaining)+" P 초과되었습니다.":"";
+ names.forEach((_,i)=>{
+ if(!(preserveInput&&document.activeElement===$("stat"+i)))$("stat"+i).value=state.stats[i];
+ $("spent"+i).textContent=state.stats[i]*costs[i];$("minus"+i).disabled=state.stats[i]<=0;$("plus"+i).disabled=r.remaining<costs[i];
+ $("medalStat"+i).value=state.medals[state.slot][i];$("accValue"+i).textContent="+"+r.acc[i];
+ ["base","gear","medal","pet","codex","acc","total"].forEach((c,j)=>{const v=[state.stats,r.gear,r.medal,r.pet,r.codex,r.acc,r.final][j][i];const cell=$(c+"Final"+i);cell.textContent=(j>0&&j<6?"+":"")+v;cell.classList.toggle("zero",v===0&&j!==6)});
+ });
+ gearNames.forEach((_,i)=>{$("gear"+i).value=state.gear[i];$("gearA"+i).textContent=$("gearB"+i).textContent="+"+r.gear[i]});
+ $("gearCount").textContent=state.gear.filter(Boolean).length+"/4 장착";document.querySelectorAll("[data-gear]").forEach(b=>b.classList.toggle("active",state.gear.every(v=>v===Number(b.dataset.gear))));
+ $("medalCount").textContent=state.medals.filter(m=>m.some(Boolean)).length+"/6 적용";$("medalTitle").textContent="메달 "+(state.slot+1)+" 설정";
+ document.querySelectorAll("[data-slot]").forEach(b=>{const i=Number(b.dataset.slot),applied=state.medals[i].some(Boolean);b.classList.toggle("selected",state.slot===i);b.classList.toggle("applied",applied);b.setAttribute("aria-pressed",String(state.slot===i));$("medalLabel"+i).textContent=applied?"적용 완료":"미설정"});
+ document.querySelectorAll("[data-medal]").forEach(b=>b.classList.toggle("active",state.medals[state.slot].every(v=>v===Number(b.dataset.medal))));
+ $("petSelect").value=state.pet;$("petStats").innerHTML=state.pet?names.map((n,i)=>r.pet[i]?'<div class="pet-stat"><span>'+n+'</span><strong>+'+r.pet[i]+'</strong></div>':"").join(""):"<p class='muted'>장착한 펫이 없습니다.</p>";
+ accessories.forEach((_,i)=>{$("acc"+i).value=state.acc[i]});$("accCount").textContent=state.acc.filter(Boolean).length+"/3 장착";
+ $("codexSelect").value=state.codex;const selectedCodex=codexes[state.codex];
+ $("codexStats").innerHTML=state.codex?(selectedCodex.requirement?'<p class="muted">요구 펫: '+selectedCodex.requirement+'</p>':"")+names.map((n,i)=>r.codex[i]?'<div class="pet-stat"><span>'+n+'</span><strong>+'+r.codex[i]+'</strong></div>':"").join(""):"<p class='muted'>선택한 도감이 없습니다.</p>";
+}
+init();
+</script>
+</body>
+</html>
